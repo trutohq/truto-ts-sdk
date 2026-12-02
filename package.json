@@ -5,7 +5,7 @@
     "access": "public"
   },
   "version": "2.3.0",
-  "description": "Truto REST API SDK for TypeScript. Works in NodeJS & Cloudflare Workers.",
+  "description": "TypeScript SDK for the Truto API: unified APIs, Proxy API, integrated accounts, sync jobs and MCP servers. Works in Node.js and Cloudflare Workers.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/trutohq/truto-ts-sdk.git"
