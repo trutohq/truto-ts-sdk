@@ -4,7 +4,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "version": "2.3.1",
+  "version": "2.4.0",
   "description": "TypeScript SDK for the Truto API: unified APIs, Proxy API, integrated accounts, sync jobs and MCP servers. Works in Node.js and Cloudflare Workers.",
   "repository": {
     "type": "git",
@@ -56,6 +56,7 @@
     "eslint": "8.29.0",
     "eslint-config-prettier": "8.5.0",
     "eslint-plugin-prettier": "4.2.1",
+    "js-yaml": "4.3.2",
     "parcel": "2.8.3",
     "prettier": "2.8.4",
     "ts-node": "10.9.1",
@@ -72,7 +73,8 @@
     "build": "rm -rf dist && parcel build",
     "check": "tsc --noEmit",
     "prepublishOnly": "yarn build",
-    "test": "yarn build && node --test 'test/**/*.test.mjs'"
+    "test": "yarn build && tsc --noEmit && node --test 'test/**/*.test.mjs'",
+    "generate:unified-types": "node scripts/generate-unified-types.mjs"
   },
   "resolutions": {
     "baseline-browser-mapping": "2.11.25",

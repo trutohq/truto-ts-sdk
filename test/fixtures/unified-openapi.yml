@@ -1,0 +1,130 @@
+# A small spec in the shape `GET /schema/openapi.yml` serves, for the
+# generator's tests. Not real model data.
+openapi: 3.0.0
+info:
+  title: Truto API
+  version: 1.0.0
+paths:
+  /integrated-account:
+    get:
+      summary: List integrated accounts
+  /unified/crm/contacts:
+    x-truto-api-group-name: crm
+    get:
+      x-truto-method-name: list
+    post:
+      x-truto-method-name: create
+  /unified/crm/contacts/{id}:
+    get:
+      x-truto-method-name: get
+    patch:
+      x-truto-method-name: update
+    delete:
+      x-truto-method-name: delete
+  /unified/crm/contacts/search:
+    post:
+      x-truto-method-name: search
+  /unified/ci-cd/pipelines:
+    get:
+      x-truto-method-name: list
+components:
+  schemas:
+    IntegratedAccount:
+      x-truto-api-resource: integrated-account
+      type: object
+      properties:
+        id:
+          type: string
+    CrmContacts:
+      x-truto-api-resource: crm/contacts
+      type: object
+      description: A person in the CRM.
+      properties:
+        id:
+          type: string
+          description: The unique identifier for the contact
+          required: true
+        first_name:
+          type: string
+          description: The contact's first name
+        status:
+          type: string
+          description: Raw value comes back when no mapping fits. */ stays in the comment
+          enum:
+            - active
+            - archived
+        emails:
+          type: array
+          items:
+            type: object
+            properties:
+              email:
+                type: string
+              type:
+                type: string
+                enum: [work, personal]
+        tags:
+          type: array
+          items:
+            type: string
+        score:
+          type: integer
+        is_vip:
+          type: boolean
+        address:
+          type: object
+          properties:
+            city:
+              type: string
+        custom_fields:
+          type: object
+          additionalProperties: true
+        created_at:
+          type: string
+          format: date-time
+        remote_data:
+          type: object
+          additionalProperties: true
+          description: Raw data returned from the remote API call.
+    CrmContactsCreate:
+      x-truto-api-resource: crm/contacts/create
+      type: object
+      properties:
+        first_name:
+          type: string
+          x-truto-required: [salesforce]
+          x-truto-supported: [salesforce, hubspot]
+        emails:
+          type: array
+          items:
+            type: object
+            properties:
+              email:
+                type: string
+        remote_data:
+          type: object
+          additionalProperties: true
+    CrmContactsUpdate:
+      x-truto-api-resource: crm/contacts/update
+      type: object
+      properties:
+        first_name:
+          type: string
+        remote_data:
+          type: object
+          additionalProperties: true
+    CrmContactsSearch:
+      x-truto-api-resource: crm/contacts/search
+      type: object
+      properties:
+        query:
+          type: string
+    CiCdPipelines:
+      x-truto-api-resource: ci-cd/pipelines
+      type: object
+      properties:
+        id:
+          type: string
+          required: true
+        name:
+          type: string

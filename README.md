@@ -77,6 +77,41 @@ const unifiedApiResource = await trutoApi.unifiedApi.get('1', {
 console.log(unifiedApiResource)
 ```
 
+### Typed unified models
+The SDK ships TypeScript types for every unified model resource, generated from Truto's OpenAPI spec. The unified API methods still return `any`, so existing code is unaffected; type a result by annotating it or with `as`.
+
+```typescript
+import TrutoApi, { Cursor, CrmContacts, CrmContactsCreate, UnifiedRecord } from '@truto/truto-ts-sdk'
+
+const options = {
+  unified_model: 'crm',
+  resource: 'contacts',
+  integrated_account_id: '766cc1ee-6637-4aa1-a73e-a0c89ccc867c',
+}
+
+// Each item is a CrmContacts
+const contacts: Cursor<CrmContacts> = trutoApi.unifiedApi.list(options)
+for await (const contact of contacts) {
+  console.log(contact.id, contact.first_name)
+}
+
+// The same type, looked up by model and resource name
+const contact = (await trutoApi.unifiedApi.get('1', options)) as UnifiedRecord<'crm', 'contacts'>
+
+// Type the request body to have it checked
+const body: CrmContactsCreate = { first_name: 'Ada' }
+const created: CrmContacts = await trutoApi.unifiedApi.create(body, options)
+```
+
+- Each resource has a record type named after its model and resource (`crm` `contacts` → `CrmContacts`), and each write method a body type (`CrmContactsCreate`, `CrmContactsUpdate`, and one per custom method).
+- `UnifiedRecord<M, R>`, `UnifiedRequestBody<M, R, Method>`, `UnifiedMethod<M, R>` look them up by name. `UnifiedModels` is the whole map.
+- Fields the spec marks required are required. Other fields are optional and may be `null`.
+- Listed enum values show in autocomplete, but any string is accepted: an integration can return a raw value when none fits.
+- Fields an environment adds to a unified model are typed `unknown`.
+- Request body fields are all optional, as what each integration needs varies.
+
+The types are regenerated with `yarn generate:unified-types`, which reads `https://api.truto.one/schema/openapi.yml` (or a local copy passed as an argument).
+
 ### Available Tools
 The SDK provides a way to discover available tools and their schemas for each integrated account. This is particularly useful when building LLM-powered applications that need to interact with the integrations:
 
