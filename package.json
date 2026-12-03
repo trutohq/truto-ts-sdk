@@ -65,7 +65,7 @@
     "lodash-es": "4.18.1",
     "p-queue": "9.1.0",
     "p-timeout": "7.0.1",
-    "qs": "6.16.0"
+    "qs": "6.16.1"
   },
   "scripts": {
     "dev": "parcel watch",
@@ -80,7 +80,10 @@
     "semver": "npm:semver@7.5.4",
     "postcss": "npm:postcss@8.5.23",
     "**/postcss/nanoid": "3.3.18",
-    "brace-expansion": "npm:brace-expansion@1.1.18",
+    "brace-expansion": "npm:brace-expansion@1.1.21",
+    "source-map-js": "npm:source-map-js@1.2.2",
+    "terser": "npm:terser@5.51.3",
+    "cross-spawn": "npm:cross-spawn@7.1.0",
     "js-yaml": "npm:js-yaml@4.3.2",
     "svgo": "npm:svgo@2.8.4",
     "browserslist": "npm:browserslist@4.28.7"
