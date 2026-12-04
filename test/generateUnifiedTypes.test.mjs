@@ -3,10 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import yaml from 'js-yaml'
-import {
-  generate,
-  replaceExportBlock,
-} from '../scripts/generate-unified-types.mjs'
+import { generate } from '../scripts/generate-unified-types.mjs'
 
 const spec = yaml.load(
   readFileSync(new URL('./fixtures/unified-openapi.yml', import.meta.url), 'utf8')
@@ -67,22 +64,6 @@ test('the output has no runtime code', () => {
     .split('\n')
     .filter(l => /^(export )?(const|let|var|function|class|enum) /.test(l))
   assert.deepEqual(statements, [])
-})
-
-test('replaces the export block in src/index.ts', () => {
-  const index = [
-    'export { Cursor } from "./pagination"',
-    '// BEGIN generated unified model exports',
-    'stale',
-    '// END generated unified model exports',
-    'export type { X } from "./x"',
-  ].join('\n')
-  const out = replaceExportBlock(index, code)
-  assert.match(out, /^export \{ Cursor \}/)
-  assert.match(out, /export type \{ X \} from "\.\/x"$/)
-  assert.doesNotMatch(out, /stale/)
-  assert.match(out, /^  CrmContactsCreate,$/m)
-  assert.throws(() => replaceExportBlock('no markers', code))
 })
 
 test('fails on a spec with no unified resources', () => {

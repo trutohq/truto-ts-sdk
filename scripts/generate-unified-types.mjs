@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Generates TypeScript types for Truto's unified models from Truto's OpenAPI
 // spec (`GET /schema/openapi.yml`), into src/generated/unifiedModels.ts.
+// They are published at `@truto/truto-ts-sdk/unified` (src/unified.ts).
 //
 //   yarn generate:unified-types                  # fetches the public spec
 //   yarn generate:unified-types ./openapi.yml    # or reads a local copy
@@ -15,32 +16,6 @@ import yaml from 'js-yaml'
 const DEFAULT_SOURCE = 'https://api.truto.one/schema/openapi.yml'
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = path.join(ROOT, 'src', 'generated', 'unifiedModels.ts')
-// The package entry re-exports every generated name in a marked block. A
-// named `export type` list, as `export *` would add runtime code to dist.
-const INDEX = path.join(ROOT, 'src', 'index.ts')
-const BEGIN = '// BEGIN generated unified model exports'
-const END = '// END generated unified model exports'
-
-export function exportBlock(code) {
-  const names = [...code.matchAll(/^export interface (\w+)/gm)]
-    .map(m => m[1])
-    .sort()
-  return [
-    BEGIN,
-    'export type {',
-    ...names.map(n => `  ${n},`),
-    "} from './generated/unifiedModels'",
-    END,
-  ].join('\n')
-}
-
-export function replaceExportBlock(index, code) {
-  const start = index.indexOf(BEGIN)
-  const end = index.indexOf(END)
-  if (start < 0 || end < start)
-    throw new Error(`src/index.ts has no "${BEGIN}" ... "${END}" block`)
-  return index.slice(0, start) + exportBlock(code) + index.slice(end + END.length)
-}
 
 // Methods whose request body the spec does not describe.
 const NO_BODY_METHODS = new Set(['list', 'get', 'delete'])
@@ -285,7 +260,6 @@ async function main() {
   const spec = await loadSpec(source)
   const code = generate(spec)
   await writeFile(OUT, code)
-  await writeFile(INDEX, replaceExportBlock(await readFile(INDEX, 'utf8'), code))
   const count = (code.match(/^export interface /gm) || []).length
   console.log(`Wrote ${path.relative(process.cwd(), OUT)} (${count} interfaces)`)
 }

@@ -1,0 +1,13 @@
+{
+  // Declarations for the types-only `@truto/truto-ts-sdk/unified` entry.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "src",
+    "outDir": "dist/unified",
+    "types": []
+  },
+  "files": ["src/unified.ts"]
+}

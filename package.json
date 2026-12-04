@@ -22,6 +22,19 @@
       "require": "./dist/main.cjs",
       "import": "./dist/module.js",
       "types": "./dist/types.d.ts"
+    },
+    "./unified": {
+      "types": "./dist/unified/unified.d.ts",
+      "import": "./dist/unified/unified.js",
+      "require": "./dist/unified/unified.cjs",
+      "default": "./dist/unified/unified.js"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "unified": [
+        "dist/unified/unified.d.ts"
+      ]
     }
   },
   "targets": {
@@ -69,8 +82,9 @@
     "qs": "6.16.0"
   },
   "scripts": {
-    "dev": "parcel watch",
-    "build": "rm -rf dist && parcel build",
+    "dev": "yarn build:unified && parcel watch",
+    "build": "rm -rf dist && parcel build && yarn build:unified",
+    "build:unified": "tsc -p tsconfig.unified.json && node scripts/build-unified.mjs",
     "check": "tsc --noEmit",
     "prepublishOnly": "yarn build",
     "test": "yarn build && tsc --noEmit && node --test 'test/**/*.test.mjs'",

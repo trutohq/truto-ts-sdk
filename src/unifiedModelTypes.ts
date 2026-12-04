@@ -1,6 +1,6 @@
 // Lookup types over the generated unified model types
 // (src/generated/unifiedModels.ts). Types only.
-import type { UnifiedModels } from './generated/unifiedModels'
+import type { UnifiedModels } from './generated/unifiedModels.js'
 
 /** A unified model's name, such as `'crm'`. */
 export type UnifiedModelName = keyof UnifiedModels & string

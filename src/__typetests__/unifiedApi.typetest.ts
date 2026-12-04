@@ -4,8 +4,9 @@
 // The unified API methods themselves are untyped (`any`), as in 2.3.x. The
 // generated types are used by annotation or `as`.
 import type TrutoApi from '../index'
+import type { Cursor } from '../index'
+// The `@truto/truto-ts-sdk/unified` entry.
 import type {
-  Cursor,
   CrmContacts,
   CrmContactsCreate,
   CrmContactsUpdate,
@@ -15,7 +16,7 @@ import type {
   UnifiedRecord,
   UnifiedMethod,
   UnifiedRequestBody,
-} from '../index'
+} from '../unified'
 
 declare const truto: TrutoApi
 declare const anyBody: Partial<any>
@@ -149,9 +150,13 @@ export async function typedWrites() {
   await truto.unifiedApi.update('1', patch, opts)
   // @ts-expect-error first_name is a string
   const badBody: CrmContactsCreate = { first_name: 1 }
+  // Other keys are allowed, as an environment can add fields, so a
+  // misspelled key is not caught: it is typed `unknown`.
+  const misspelled: CrmContactsCreate = { frist_name: 'Ada' }
+  yes<Equal<typeof misspelled.frist_name, unknown>>()
   // @ts-expect-error remote_data is an object
   const badPatch: CrmContactsUpdate = { remote_data: 1 }
-  return [created, badBody, badPatch]
+  return [created, badBody, badPatch, misspelled]
 }
 
 // ---- Lookup types. ----
