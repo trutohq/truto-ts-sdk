@@ -106,7 +106,7 @@ const created: CrmContacts = await trutoApi.unifiedApi.create(body, options)
 
 - Each resource has a record type named after its model and resource (`crm` `contacts` → `CrmContacts`), and each write method a body type (`CrmContactsCreate`, `CrmContactsUpdate`, and one per custom method).
 - `UnifiedRecord<M, R>`, `UnifiedRequestBody<M, R, Method>`, `UnifiedMethod<M, R>` look them up by name. `UnifiedModels` is the whole map.
-- Fields the spec marks required are required. Other fields are optional and may be `null`.
+- Fields the spec marks required are required. Other fields are optional and may be `null`. A response can still leave out a required field when you exclude it with `truto_exclude_fields`, ask for `truto_response_format=raw`, or the integration's mapping has no value for it, so check those fields in that case.
 - Listed enum values show in autocomplete, but any string is accepted: an integration can return a raw value when none fits.
 - Known fields get autocomplete and type checks. Other keys are allowed and typed `unknown`, as an environment can add fields to a unified model, so a misspelled key is not caught.
 - Request body fields are all optional, as what each integration needs varies.
