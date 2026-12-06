@@ -83,7 +83,8 @@
     "brace-expansion": "npm:brace-expansion@1.1.21",
     "source-map-js": "npm:source-map-js@1.2.2",
     "terser": "npm:terser@5.51.3",
-    "cross-spawn": "npm:cross-spawn@7.1.0",
+    "cross-spawn": "npm:cross-spawn@7.1.2",
+    "flat-cache": "npm:flat-cache@4.0.1",
     "js-yaml": "npm:js-yaml@4.3.2",
     "svgo": "npm:svgo@2.8.4",
     "browserslist": "npm:browserslist@4.28.7"
