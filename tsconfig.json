@@ -118,5 +118,7 @@
     // "skipDefaultLibCheck": true,                      /* Skip type checking .d.ts files that are included with TypeScript. */
     "skipLibCheck": true
     /* Skip type checking all .d.ts files. */
-  }
+  },
+  // test/fixtures/consumer has its own tsconfig (node16 resolution).
+  "exclude": ["node_modules", "dist", "test/fixtures"]
 }

@@ -1,0 +1,14 @@
+{
+  // A consumer of the built package, resolved through package.json
+  // `exports` by the package's own name. Run by test/publishedEntries.test.mjs.
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "module": "node16",
+    "moduleResolution": "node16",
+    "lib": ["es2021", "dom"],
+    "types": [],
+    "skipLibCheck": true
+  },
+  "files": ["consumer.mts"]
+}
