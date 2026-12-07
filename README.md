@@ -6,7 +6,7 @@
 
 ## Requires
 
-NodeJS 18+ (the library uses `fetch`)
+Node.js 20 or later (the library uses `fetch`). The CommonJS `require` form needs Node.js 20.19+ or 22.12+.
 
 ## Installation
 
@@ -52,7 +52,7 @@ for await (const installedIntegration of installedIntegrations) {
 const integratedAccounts = await trutoApi.integratedAccount.list({
   tenant_id: 'acme-1',
 })
-console.log(await integratedAccount.toArray()) // To fetch all
+console.log(await integratedAccounts.toArray()) // To fetch all
 
 // Install an integration to the environment the API token is associated with
 await trutoApi.integration.install('32b122db-ad24-400f-8ee7-0be21edc12ef')
