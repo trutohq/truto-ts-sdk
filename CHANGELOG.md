@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5.0
+
+- MCP server calls on `integratedAccount`, matching the Python SDK: `createMcpServer`, `listMcpServers`, `getMcpServer`, `updateMcpServer` and `deleteMcpServer`, with the types `McpServer`, `McpServerConfig`, `McpServerPerIpLimit`, `McpServerCreatePayload`, `McpServerCreateResult` and `McpServerUpdatePayload`.
+- `createMcpServer` is never retried, so an answer lost on the way back cannot create a second server with its own token.
+
 ## 2.4.0
 
 Adds types only. No method signature changes and no runtime changes: the unified API methods still return `any`.
