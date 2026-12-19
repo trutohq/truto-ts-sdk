@@ -160,6 +160,7 @@ export class IntegratedAccountResource {
     return this.apiClient.request<{
       result: McpServer[]
       next_cursor: string | null
+      limit?: number
     }>(mcpServersPath(integratedAccountId, undefined, queryParams), {
       method: 'GET',
     })
