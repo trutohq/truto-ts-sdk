@@ -140,7 +140,10 @@ export class IntegratedAccountResource {
     ).result
   }
 
-  /** Creates an MCP server for an integrated account. The returned `token` is shown only this once. */
+  /**
+   * Creates an MCP server for an integrated account. The returned `token` is shown only this once.
+   * Never retried: a retry after a lost answer could create a second server with its own token.
+   */
   public createMcpServer(
     integratedAccountId: string,
     body: McpServerCreatePayload,
@@ -148,7 +151,7 @@ export class IntegratedAccountResource {
   ) {
     return this.apiClient.request<McpServerCreateResult>(
       mcpServersPath(integratedAccountId, undefined, queryParams),
-      { method: 'POST', body }
+      { method: 'POST', body, noRetry: true }
     )
   }
 

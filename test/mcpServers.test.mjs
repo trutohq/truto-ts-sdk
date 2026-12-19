@@ -3,11 +3,11 @@
 // (/integrated-account/{id}/mcp and /integrated-account/{id}/mcp/{mcp_id}).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import TrutoApi from '../dist/module.js'
+import TrutoApi, { TrutoError } from '../dist/module.js'
 
 const BASE = 'https://api.example.test'
 
-function recordFetch(body = '{}') {
+function recordFetch(body = '{}', status = 200) {
   const calls = []
   globalThis.fetch = async (url, init) => {
     calls.push({
@@ -17,7 +17,7 @@ function recordFetch(body = '{}') {
       contentType: init?.headers?.['Content-Type'],
     })
     return new Response(body, {
-      status: 200,
+      status,
       headers: { 'content-type': 'application/json' },
     })
   }
@@ -96,4 +96,55 @@ test('query parameters go on the address', async () => {
   const calls = recordFetch('{"result":[],"next_cursor":null}')
   await truto().integratedAccount.listMcpServers('a1', { truto_x: 'y' })
   assert.equal(calls[0].url, `${BASE}/integrated-account/a1/mcp?truto_x=y`)
+})
+
+// Bodies as Truto's API answers its refusals (http-errors-enhanced, serialized
+// by app.onError).
+const notFound = JSON.stringify({
+  statusCode: 404,
+  error: 'Not Found',
+  message: 'MCP Server not found',
+})
+
+for (const [name, call] of [
+  ['getMcpServer', t => t.integratedAccount.getMcpServer('a1', 'other')],
+  [
+    'updateMcpServer',
+    t => t.integratedAccount.updateMcpServer('a1', 'other', { name: 'x' }),
+  ],
+  ['deleteMcpServer', t => t.integratedAccount.deleteMcpServer('a1', 'other')],
+]) {
+  test(`${name} rejects with a 404 TrutoError for another account's server`, async () => {
+    const calls = recordFetch(notFound, 404)
+    await assert.rejects(call(truto()), err => {
+      assert.ok(err instanceof TrutoError)
+      assert.equal(err.statusCode, 404)
+      assert.deepEqual(err.data, JSON.parse(notFound))
+      return true
+    })
+    assert.equal(calls.length, 1)
+  })
+}
+
+test('createMcpServer rejects a 400 once, without a retry', async () => {
+  const body = JSON.stringify({
+    statusCode: 400,
+    error: 'Bad Request',
+    message: 'name is required',
+  })
+  const calls = recordFetch(body, 400)
+  await assert.rejects(
+    truto().integratedAccount.createMcpServer('a1', { config: {} }),
+    err => err instanceof TrutoError && err.statusCode === 400
+  )
+  assert.equal(calls.length, 1)
+})
+
+test('createMcpServer is not retried after a lost answer (502)', async () => {
+  const calls = recordFetch('{}', 502)
+  await assert.rejects(
+    truto().integratedAccount.createMcpServer('a1', { name: 'x' }),
+    err => err instanceof TrutoError && err.statusCode === 502
+  )
+  assert.equal(calls.length, 1)
 })
