@@ -146,6 +146,33 @@ You can use these tools with your preferred LLM provider to:
 Truto already provides a toolset for the following LLM libraries
 - Langchain.js - https://github.com/trutohq/truto-langchainjs-toolset
 
+### MCP servers
+Each integrated account can have MCP servers: addresses an MCP client (such as Claude or Cursor) connects to, to use the account's tools.
+
+```javascript
+const accountId = '766cc1ee-6637-4aa1-a73e-a0c89ccc867c'
+
+// Create one. `token` and `url` are returned only here: keep them safe.
+const server = await trutoApi.integratedAccount.createMcpServer(accountId, {
+  name: 'Read only',
+  config: { methods: ['read'], tool_exposure: 'discovery' },
+  expires_at: '2027-01-01T00:00:00.000Z', // optional
+})
+console.log(server.url)
+
+const { result } = await trutoApi.integratedAccount.listMcpServers(accountId)
+const one = await trutoApi.integratedAccount.getMcpServer(accountId, server.id)
+
+// Keys sent in `config` replace the same keys; other keys stay as they are.
+await trutoApi.integratedAccount.updateMcpServer(accountId, server.id, {
+  config: { per_ip_limit: { requests: 60, period: 60 } },
+})
+
+await trutoApi.integratedAccount.deleteMcpServer(accountId, server.id) // returns { id }
+```
+
+`config` takes `methods` and `tags` (as for `tools` above), `tools` (1 to 500 tool names), `tool_exposure` (`all` or `discovery`), `require_api_token_auth`, and `per_ip_limit` (`{ requests: 20 | 60 | 300, period: 60 }`, or `null` for no limit). The types are exported as `McpServer`, `McpServerConfig`, `McpServerCreatePayload`, `McpServerCreateResult` and `McpServerUpdatePayload`.
+
 ### Logs
 `trutoApi.log.list()` reads logs for one `log_type` at a time: `unified_proxy_api`, `rapid_bridge` (sync job runs), `webhook` (outbound webhook deliveries), `mcp`, `sync_job_cron_trigger`, or `audit` (your team's audit log). `log_type_filter` takes keys specific to that log type, and TypeScript checks them for you:
 

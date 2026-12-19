@@ -142,3 +142,11 @@ export type {
   AuditActorType,
   AuditActionKind,
 } from './resources/log'
+export type {
+  McpServer,
+  McpServerConfig,
+  McpServerPerIpLimit,
+  McpServerCreatePayload,
+  McpServerCreateResult,
+  McpServerUpdatePayload,
+} from './resources/integratedAccount'
