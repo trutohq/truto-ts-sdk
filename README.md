@@ -228,8 +228,54 @@ try {
 }
 ```
 
+#### A write that may have gone through
+After a 408, a 5xx, a timeout or a broken connection, nobody can tell whether a create, update or delete reached the app. The error's `message` then ends with "This write may have gone through, so the record may already exist. Check before you send it again." The error also has two fields, which stay when you turn it into JSON for a log or an AI model (the type is `UnclearWriteError`):
+
+- `truto_write_result`: `'unclear'`
+- `truto_write_message`: the text above
+
+Look the record up before you send the write again.
+
+A call that you cancel with an `AbortSignal` throws your own abort reason, unchanged and without this text. A write that you cancel may have gone through too.
+
 ### Retry Options
-The SDK provides built-in retry mechanisms to handle rate limits and transient failures. `webhook.test()` is never retried: it sends a test event, and the API answers 502 when your endpoint refuses it, so a retry would send the event again. You can customize this behavior using the following options:
+What the SDK does after a failed call depends on the answer, and on whether the call reads or writes:
+
+| Answer | Reads | Writes |
+| --- | --- | --- |
+| 429, 425 | Repeated after `Retry-After`, or after `defaultRetryAfter` seconds when there is none | The same, with the limit below |
+| 409 | Repeated at once | Repeated at once |
+| 408, 502, 503, 504, a broken connection | Repeated after `Retry-After`, or after about 1 second, then 2, 4 and so on up to 30 | **Not repeated**: the record may already exist |
+| The SDK's own `timeout` | Not repeated | Not repeated |
+
+**The limit of a repeat after a 429 or 425:** some writes make several requests to the app. Such a call can get a 429 for a later request, after an earlier one already wrote. The API does not say so yet, so the SDK repeats the whole call, and the first part can be written twice. If that would do harm, set `noRetry: true` on the call. An error answer that has `truto_write_result: 'unclear'` in its body is not repeated on a write, whatever its status, unless you set `safeToRetry: true`.
+
+- A read is a `GET`, or a unified or Proxy API method named `list`, `get` or `download`. The MCP calls `initialize` and `listTools` are reads too. Every other call is a write, also a batch request or a custom API `POST` that only reads.
+- `safeToRetry: true` makes a call repeat like a read. Use it for a `POST` that only searches, and for a batch request that only reads.
+- `safeToRetry: false` makes a call count as a write. A `list`, `get` or `download` that an override points at an address that writes still counts as a read, because the SDK sees only its name. Set `safeToRetry: false` or `noRetry: true` on it.
+- `noRetry: true` sends a call once, whatever the answer. Set it on the client to turn every repeat off: `new TrutoApi({ token, noRetry: true })`. A call with `noRetry: false` is then still repeated.
+- A call whose body is a stream is sent once, whatever the answer, because a stream can be read only once.
+- `Retry-After` can be seconds or a date. When it asks for more than 24 hours, or more than 60 seconds after a 408 or 5xx, the call is not repeated and you get the error at once.
+- `webhook.test()` is never repeated: it sends a test event, and the API answers 502 when your endpoint refuses it, so a repeat would send the event again. `integratedAccount.createMcpServer()` is never repeated either.
+
+#### Idempotency-Key
+A write with an `Idempotency-Key` header is also sent once after an unclear answer. To repeat it, set `safeToRetry: true` with the key:
+
+```javascript
+await trutoApi.unifiedApi.create(body, params, {
+  headers: { 'Idempotency-Key': crypto.randomUUID() },
+  safeToRetry: true,
+})
+```
+
+The key makes a second record less likely. It does not rule one out:
+
+- Truto stores the first answer for 24 hours, errors too, and returns it for the same key. If only the connection broke, the repeat gets the stored result. If the first answer was a 502, the repeat gets that 502 again.
+- A repeat sent while the first request still runs, or soon after it, may run again, because the first answer is not stored yet.
+
+When the call fails with an unclear answer, look the record up first. If it is not there, send the call with a new key. Truto reads the header on creates, updates and custom methods of the unified API and the Proxy API, and on `batchRequest`. It ignores it on other calls (deletes, the custom API, webhooks).
+
+#### All options
 
 ```javascript
 // Example with retry options
@@ -238,27 +284,32 @@ const result = await trutoApi.unifiedApi.list({
   resource: 'accounts',
   integrated_account_id: '766cc1ee-6637-4aa1-a73e-a0c89ccc867c',
 }, {
-  // Disable retries for this specific request
-  noRetry: true,
+  // True sends the request once, whatever the answer (defaults to false)
+  noRetry: false,
   
-  // Custom retry status codes (defaults to [408, 409, 425, 429, 502, 503, 504])
-  retryStatusCodes: [429, 503],
+  // True: a second send does no harm. False: treat the request as a write.
+  safeToRetry: true,
   
-  // Custom retry delay in seconds (defaults to 10)
+  // More status codes to repeat, besides 408, 409, 425, 429, 502, 503 and 504.
+  // A write is still not repeated after a 5xx, unless safeToRetry is true.
+  retryStatusCodes: [500],
+  
+  // Seconds to wait after a 429 or 425 with no Retry-After (defaults to 10)
   defaultRetryAfter: 5,
   
-  // Maximum number of retries (defaults to 3)
+  // How many times the request is sent at most, the first time included
+  // (defaults to 3)
   maxRetries: 5,
   
   // Request timeout in seconds (defaults to 30)
   timeout: 60,
   
-  // Callback function to be notified of retries
+  // Called before each repeat. statusCode is undefined after a broken connection.
   onRetry: (retryCount, statusCode) => {
     console.log(`Retry attempt ${retryCount} due to status code ${statusCode}`);
   },
   
-  // Callback function to be notified when rate limited (429 status code)
+  // Called before the wait when a 429 will be repeated
   onRateLimited: (retryAfter, retryCount) => {
     console.log(`Rate limited, waiting ${retryAfter} seconds before retry ${retryCount + 1}`);
   }

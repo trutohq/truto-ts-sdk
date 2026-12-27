@@ -1,4 +1,5 @@
 import { ApiClient, ApiClientRequestOptions } from '../apiClient'
+import { isReadMethod } from '../retryPolicy'
 import { PaginationOptions, Cursor } from '../pagination'
 import { omit } from 'lodash-es'
 import qs from 'qs'
@@ -102,7 +103,8 @@ export class ProxyApi {
         method: 'POST',
         body,
         ...init,
-      }
+      },
+      { read: isReadMethod(method) }
     )
   }
 }

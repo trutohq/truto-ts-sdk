@@ -1,4 +1,4 @@
-import { ApiClient } from '../apiClient'
+import { ApiClient, ApiClientRequestOptions } from '../apiClient'
 
 type SyncJobResourceNode = {
   name?: string
@@ -48,12 +48,14 @@ export class BatchRequestResource {
   constructor(private apiClient: ApiClient) {}
   public create<T>(
     body: BatchRequestCreatePayload,
-    queryParams?: Record<string, unknown>
+    queryParams?: Record<string, unknown>,
+    init?: ApiClientRequestOptions
   ) {
     return this.apiClient.create<T, BatchRequestCreatePayload>(
       'batch-request',
       body,
-      queryParams
+      queryParams,
+      init
     )
   }
 }

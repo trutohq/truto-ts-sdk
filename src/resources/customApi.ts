@@ -1,4 +1,4 @@
-import { ApiClient } from '../apiClient'
+import { ApiClient, ApiClientRequestOptions } from '../apiClient'
 import qs from 'qs'
 
 
@@ -10,12 +10,13 @@ export type CustomApiQueryParams = {
 export class CustomApi {
     constructor(private apiClient: ApiClient) { }
 
-    public async get(path: string, queryParams?: CustomApiQueryParams) {
+    public async get(path: string, queryParams?: CustomApiQueryParams, init?: ApiClientRequestOptions) {
         const queryString = qs.stringify(queryParams)
         return this.apiClient.request(
             `/custom/${path}${queryString ? `?${queryString}` : ''}`,
             {
                 method: 'GET',
+                ...init,
             }
         )
     }
@@ -23,7 +24,8 @@ export class CustomApi {
     public async post(
         path: string,
         body?: Record<string, unknown> | unknown[],
-        queryParams?: CustomApiQueryParams
+        queryParams?: CustomApiQueryParams,
+        init?: ApiClientRequestOptions
     ) {
         const queryString = qs.stringify(queryParams)
         return this.apiClient.request(
@@ -31,6 +33,7 @@ export class CustomApi {
             {
                 method: 'POST',
                 body: body ? JSON.stringify(body) : undefined,
+                ...init,
             }
         )
     }
@@ -38,7 +41,8 @@ export class CustomApi {
     public async put(
         path: string,
         body?: Record<string, unknown> | unknown[],
-        queryParams?: CustomApiQueryParams
+        queryParams?: CustomApiQueryParams,
+        init?: ApiClientRequestOptions
     ) {
         const queryString = qs.stringify(queryParams)
         return this.apiClient.request(
@@ -46,6 +50,7 @@ export class CustomApi {
             {
                 method: 'PUT',
                 body: body ? JSON.stringify(body) : undefined,
+                ...init,
             }
         )
     }
@@ -53,7 +58,8 @@ export class CustomApi {
     public async patch(
         path: string,
         body?: Record<string, unknown> | unknown[],
-        queryParams?: CustomApiQueryParams
+        queryParams?: CustomApiQueryParams,
+        init?: ApiClientRequestOptions
     ) {
         const queryString = qs.stringify(queryParams)
         return this.apiClient.request(
@@ -61,16 +67,18 @@ export class CustomApi {
             {
                 method: 'PATCH',
                 body: body ? JSON.stringify(body) : undefined,
+                ...init,
             }
         )
     }
 
-    public async delete(path: string, queryParams?: CustomApiQueryParams) {
+    public async delete(path: string, queryParams?: CustomApiQueryParams, init?: ApiClientRequestOptions) {
         const queryString = qs.stringify(queryParams)
         return this.apiClient.request(
             `/custom/${path}${queryString ? `?${queryString}` : ''}`,
             {
                 method: 'DELETE',
+                ...init,
             }
         )
     }

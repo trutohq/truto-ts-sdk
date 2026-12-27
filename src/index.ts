@@ -40,6 +40,8 @@ export type TrutoApiOptions = {
   // Added after the SDK's own name in the User-Agent, for a package built on
   // this SDK to name itself: 'langchain-toolset/0.1.8'.
   userAgentSuffix?: string
+  // Sends every call once: no call is repeated unless it says `noRetry: false`.
+  noRetry?: boolean
 }
 
 export default class TrutoApi {
@@ -124,6 +126,7 @@ export default class TrutoApi {
 export { Cursor } from './pagination'
 export { RequestQueue } from './requestQueue'
 export { TrutoError, TrutoTimeoutError } from './errors'
+export type { UnclearWriteError } from './errors'
 export type {
   LogType,
   LogQueryParams,

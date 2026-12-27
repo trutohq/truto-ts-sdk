@@ -1,4 +1,4 @@
-import { ApiClient } from '../apiClient'
+import { ApiClient, ApiClientRequestOptions } from '../apiClient'
 import qs from 'qs'
 
 
@@ -37,18 +37,20 @@ export type McpQueryParams = {
 export class Mcp {
     constructor(private apiClient: ApiClient) { }
 
-    public async call(token: string, payload: McpPayload, queryParams?: McpQueryParams) {
+    public async call(token: string, payload: McpPayload, queryParams?: McpQueryParams, init?: ApiClientRequestOptions) {
         const queryString = qs.stringify(queryParams)
         return this.apiClient.request(
             `/mcp/${token}${queryString ? `?${queryString}` : ''}`,
             {
                 method: 'POST',
-                body: JSON.stringify(payload)
-            }
+                body: JSON.stringify(payload),
+                ...init,
+            },
+            { read: ['initialize', 'tools/list'].includes(payload.method) }
         )
     }
 
-    public async initialize(token: string, clientName: string, clientVersion: string, queryParams?: McpQueryParams) {
+    public async initialize(token: string, clientName: string, clientVersion: string, queryParams?: McpQueryParams, init?: ApiClientRequestOptions) {
         return this.call(token, {
             method: 'initialize',
             params: {
@@ -58,14 +60,14 @@ export class Mcp {
                     version: clientVersion
                 }
             }
-        }, queryParams)
+        }, queryParams, init)
     }
 
-    public async listTools(token: string, queryParams?: McpQueryParams) {
-        return this.call(token, { method: 'tools/list', id: 1 }, queryParams)
+    public async listTools(token: string, queryParams?: McpQueryParams, init?: ApiClientRequestOptions) {
+        return this.call(token, { method: 'tools/list', id: 1 }, queryParams, init)
     }
 
-    public async callTool(token: string, name: string, args: Record<string, unknown>, queryParams?: McpQueryParams) {
-        return this.call(token, { method: 'tools/call', id: 2, params: { name, arguments: args } }, queryParams)
+    public async callTool(token: string, name: string, args: Record<string, unknown>, queryParams?: McpQueryParams, init?: ApiClientRequestOptions) {
+        return this.call(token, { method: 'tools/call', id: 2, params: { name, arguments: args } }, queryParams, init)
     }
 }

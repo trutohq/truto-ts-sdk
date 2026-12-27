@@ -2,6 +2,7 @@ import { omit } from 'lodash-es'
 import PQueue from 'p-queue'
 import qs from 'qs'
 import { ApiClient, ApiClientRequestOptions } from '../apiClient'
+import { isReadMethod } from '../retryPolicy'
 import { Cursor, PaginationOptions } from '../pagination'
 
 export class UnifiedApi {
@@ -125,7 +126,8 @@ export class UnifiedApi {
         method: 'POST',
         body,
         ...init,
-      }
+      },
+      { read: isReadMethod(method) }
     )
   }
 }

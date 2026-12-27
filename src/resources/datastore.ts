@@ -1,4 +1,4 @@
-import { ApiClient } from '../apiClient'
+import { ApiClient, ApiClientRequestOptions } from '../apiClient'
 import { PaginationOptions, Cursor } from '../pagination'
 
 export type DatastoreMethodResponse = {
@@ -95,12 +95,18 @@ export class DatastoreResource {
   public delete(id: string, queryParams?: Record<string, unknown>) {
     return this.apiClient.delete('datastore', id, queryParams)
   }
-  public test(id: string, method: string, body?: Record<string, unknown>) {
+  public test(
+    id: string,
+    method: string,
+    body?: Record<string, unknown>,
+    init?: ApiClientRequestOptions
+  ) {
     return this.apiClient.request<DatastoreMethodResponse>(
       `/datastore/${id}/test/${method}`,
       {
         method: 'POST',
         body: body ? JSON.stringify(body) : undefined,
+        ...init,
       }
     )
   }
