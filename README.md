@@ -294,11 +294,11 @@ const result = await trutoApi.unifiedApi.list({
   // A write is still not repeated after a 5xx, unless safeToRetry is true.
   retryStatusCodes: [500],
   
-  // Seconds to wait after a 429 or 425 with no Retry-After (defaults to 10)
+  // Seconds to wait after a 429 or 425 with no Retry-After (defaults to 10; 0 means immediately)
   defaultRetryAfter: 5,
   
   // How many times the request is sent at most, the first time included
-  // (defaults to 3)
+  // (defaults to 3; 0 and 1 both send only once)
   maxRetries: 5,
   
   // Request timeout in seconds (defaults to 30)

@@ -255,6 +255,26 @@ for (const [name, call] of [
         (await send(call({ defaultRetryAfter: 3 }), [status, 200])).sentAt,
         [0, 3]
       )
+      assert.deepEqual(
+        (await send(call({ defaultRetryAfter: 0 }), [status, 200])).sentAt,
+        [0, 0]
+      )
+      assert.deepEqual(
+        (await send(call({ defaultRetryAfter: NaN }), [status, 200])).sentAt,
+        [0, 10]
+      )
+    })
+
+    test(`a ${name} after ${status} is sent once with maxRetries: 0`, async () => {
+      const { sentAt, error } = await send(call({ maxRetries: 0 }), [status, 200])
+      assert.deepEqual(sentAt, [0])
+      assert.equal(error.statusCode, status)
+    })
+
+    test(`a ${name} after ${status} keeps default retry limit for NaN`, async () => {
+      const { sentAt, error } = await send(call({ maxRetries: NaN }), [status])
+      assert.deepEqual(sentAt, [0, 10, 20])
+      assert.equal(error.statusCode, status)
     })
 
     test(`a ${name} after ${status} follows a Retry-After of 0, a date and a past date`, async () => {

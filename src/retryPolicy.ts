@@ -94,8 +94,10 @@ export function retryRules(
     keyed: !traits.read && isKeyed(endpoint, method, headers),
     noRetry: !!options.noRetry,
     statusCodes: [...RETRY_STATUS_CODES, ...(options.retryStatusCodes || [])],
-    defaultRetryAfter: options.defaultRetryAfter || 10,
-    maxTries: options.maxRetries || 3,
+    // Zero is meaningful; retain the existing fallback for NaN.
+    defaultRetryAfter:
+      options.defaultRetryAfter === 0 ? 0 : options.defaultRetryAfter || 10,
+    maxTries: options.maxRetries === 0 ? 1 : options.maxRetries || 3,
   }
 }
 
